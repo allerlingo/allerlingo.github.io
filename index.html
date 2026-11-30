@@ -85,6 +85,10 @@ input[type=text],input[type=tel]{font:inherit;font-weight:400;padding:10px 12px;
 .note{border-left:4px solid var(--warn);background:var(--warn-soft);padding:12px 14px;border-radius:0 8px 8px 0;font-size:.875rem}
 .sel{font:inherit;font-weight:700;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-width:0}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
+.toolhelp{font-size:.8rem;color:var(--muted);margin:10px 0 0;padding-left:18px}
+.toolhelp li{margin:2px 0}
+.lvlhelp{margin:6px 0;padding-left:18px}
+.lvlhelp li{margin:2px 0}
 .btn{font:inherit;font-weight:700;padding:10px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
 .btn.ghost{background:transparent;color:var(--accent)}
 /* Die Karte selbst bleibt in beiden Modi hell: maximaler Kontrast für Bedienung und Küche */
@@ -182,7 +186,7 @@ input[type=search]{font:inherit;padding:10px 12px 10px 38px;border:1px solid var
 @media print{
   @page{margin:12mm}
   body{background:#fff!important}
-  header.top,.tabs,#p-edit,#p-show>.box,.tools,#link-msg,#own-link,.foot,#lockout,.note{display:none!important}
+  header.top,.tabs,#p-edit,#p-show>.box,.tools,.toolhelp,#link-msg,#own-link,.foot,#lockout,.note{display:none!important}
   .cardwrap{box-shadow:none;border:1px solid #999;break-inside:avoid}
   #qr{display:flex!important;break-inside:avoid}
   #qr svg{max-width:200px}
@@ -206,7 +210,7 @@ input[type=search]{font:inherit;padding:10px 12px 10px 38px;border:1px solid var
 <div class="wrap">
   <header class="top">
     <h1>Aller<span>lingo</span></h1>
-    <span class="tophelp"><button type="button" class="helpbtn" id="b-help">So funktioniert's</button><span class="tag" id="tagline">Testversion · Version 29</span></span>
+    <span class="tophelp"><button type="button" class="helpbtn" id="b-help">So funktioniert's</button><span class="tag" id="tagline">Testversion · Version 30</span></span>
   </header>
 
   <div class="tabs" role="tablist" id="tabs">
@@ -219,7 +223,13 @@ input[type=search]{font:inherit;padding:10px 12px 10px 38px;border:1px solid var
       <h2>Willkommen bei Allerlingo 👋</h2>
       <p class="lead">Deine Allergiekarte in 61 Sprachen: fürs Restaurant und für den Notfall. Wer deinen QR-Code scannt, sieht die Karte automatisch in seiner eigenen Sprache, ganz ohne App.</p>
       <ol class="steps">
-        <li><strong>Allergien auswählen.</strong> Tippe auf eine Kategorie und wähle den Schweregrad: <em>Unverträglich</em>, <em>Allergie</em> oder <em>Anaphylaxie</em> (lebensbedrohlich). Fehlt etwas? Unter „Anderes“ selbst eintragen.</li>
+        <li><strong>Allergien auswählen.</strong> Tippe auf eine Kategorie und wähle, wie ernst es ist:
+          <ul class="lvlhelp">
+            <li><strong>Unverträglich:</strong> Beschwerden, aber nicht gefährlich, meist Bauchweh oder Blähungen (z. B. Laktose).</li>
+            <li><strong>Allergie:</strong> deutliche Reaktion, z. B. Ausschlag, Juckreiz oder Schwellungen. Auch bei Zöliakie diese Stufe wählen.</li>
+            <li><strong>Anaphylaxie:</strong> lebensbedrohlich, z. B. Atemnot oder Kreislaufprobleme.</li>
+          </ul>
+          Medizinisch unterscheidet man noch genauer, z. B. ist Zöliakie eine Autoimmunerkrankung. Allerlingo ordnet bewusst nach Schweregrad, damit Küche und Helfer sofort sehen, wie ernst es ist. Fehlt etwas? Unter „Anderes“ selbst eintragen.</li>
         <li><strong>Notfallset und Kontakte eintragen</strong> (freiwillig): z. B. Adrenalin-Pen, Allergietabletten, Asthma-Spray und wen man im Notfall anrufen soll.</li>
         <li><strong>„Karte zeigen“ tippen</strong> und oben wählen: 🍽️ <em>Restaurant</em> für Kellner und Küche oder 🚑 <em>Notfall</em> für Helfer und Rettungsdienst.</li>
         <li><strong>QR-Code zeigen.</strong> Dein Gegenüber scannt ihn mit der Handykamera und sieht alles in seiner Sprache.</li>
@@ -259,9 +269,9 @@ input[type=search]{font:inherit;padding:10px 12px 10px 38px;border:1px solid var
         <button class="chip" id="pre-clear" type="button">Alles zurücksetzen</button>
       </div>
       <div class="legend">
-        <span><i style="background:var(--caution)"></i>Unverträglich</span>
-        <span><i style="background:var(--warn)"></i>Allergie</span>
-        <span><i style="background:var(--danger)"></i>Anaphylaxie (lebensbedrohlich: Kreislaufreaktion oder Atemnot)</span>
+        <span><i style="background:var(--caution)"></i>Unverträglich (Beschwerden, nicht gefährlich)</span>
+        <span><i style="background:var(--warn)"></i>Allergie (deutliche Reaktion, z. B. Ausschlag, Schwellung)</span>
+        <span><i style="background:var(--danger)"></i>Anaphylaxie (lebensbedrohlich: Atemnot oder Kreislaufprobleme)</span>
       </div>
       <p class="hint">Tippe auf eine Kategorie, um sie aufzuklappen. Was nicht in der Liste steht, kannst du unten unter „Anderes“ selbst eintragen.</p>
       <input id="in-q" type="search" placeholder="Suchen, z. B. Tomate oder Fructose" autocomplete="off" aria-label="Lebensmittel suchen">
@@ -322,6 +332,13 @@ input[type=search]{font:inherit;padding:10px 12px 10px 38px;border:1px solid var
       <button class="btn ghost" id="b-print" type="button">Drucken</button>
       <button class="btn ghost" id="b-lock" type="button" hidden>Bild für den Sperrbildschirm</button>
     </div>
+    <ul class="toolhelp" id="toolhelp">
+      <li><strong>QR-Code zeigen:</strong> Dein Gegenüber scannt ihn mit der Handykamera und sieht die Karte in seiner Sprache.</li>
+      <li><strong>Link kopieren:</strong> zum Verschicken, z. B. per WhatsApp an Familie, Freunde oder vorab an ein Restaurant oder Hotel.</li>
+      <li><strong>Vollbild:</strong> zeigt die Karte groß, damit du dem Kellner einfach dein Handy hinhalten kannst.</li>
+      <li><strong>Drucken:</strong> für eine Papierkarte im Portemonnaie, falls der Akku leer ist.</li>
+      <li id="toolhelp-lock" hidden><strong>Bild für den Sperrbildschirm:</strong> damit Helfer deine Notfall-Karte auch bei gesperrtem Handy finden.</li>
+    </ul>
     <p class="hint" id="link-msg" hidden></p>
     <div class="qr" id="qr" hidden></div>
     <div class="lockout" id="lockout" hidden></div>
@@ -567,7 +584,7 @@ function setMode(m){
   document.querySelectorAll("#modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===S.mode));
   if(!VIEW){
     $("lang-h").textContent=S.mode==="n"?"Sprache der Helfer":"Sprache der Küche";
-    $("b-lock").hidden=S.mode!=="n";$("pass-tip").hidden=S.mode!=="n";
+    $("b-lock").hidden=S.mode!=="n";$("pass-tip").hidden=S.mode!=="n";$("toolhelp-lock").hidden=S.mode!=="n";
   }
   $("lockout").hidden=true;
   renderCard();
@@ -1001,7 +1018,7 @@ $("b-intro-ok").onclick=()=>{$("intro").hidden=true;try{localStorage.setItem(INT
 $("b-help").onclick=()=>showIntro($("intro").hidden);
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}
 if(VIEW){
-  ["tabs","b-qr","b-link","cmp-row","modes","b-print","b-lock","b-help"].forEach(id=>$(id).hidden=true);
+  ["tabs","b-qr","b-link","cmp-row","modes","b-print","b-lock","b-help","toolhelp"].forEach(id=>$(id).hidden=true);
   $("b-full").textContent="⛶";$("b-full").setAttribute("aria-label","Fullscreen");
   $("own-a").textContent="Allerlingo – create your own allergy card";
   $("foot").textContent="Allerlingo does not replace talking to the staff. Translations without guarantee. The card data is stored only in this link, not on a server. Entries marked \"Original\" are machine-translated via MyMemory.";
