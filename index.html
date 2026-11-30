@@ -85,6 +85,7 @@ input[type=text],input[type=tel]{font:inherit;font-weight:400;padding:10px 12px;
 .note{border-left:4px solid var(--warn);background:var(--warn-soft);padding:12px 14px;border-radius:0 8px 8px 0;font-size:.875rem}
 .sel{font:inherit;font-weight:700;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-width:0}
 .tools{display:flex;gap:8px;flex-wrap:wrap}
+.langq{width:100%;box-sizing:border-box;margin:0 0 8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--surface);color:var(--ink)}
 .toolhelp{font-size:.8rem;color:var(--muted);margin:10px 0 0;padding-left:18px}
 .toolhelp li{margin:2px 0}
 .lvlhelp{margin:6px 0;padding-left:18px}
@@ -210,7 +211,7 @@ input[type=search]{font:inherit;padding:10px 12px 10px 38px;border:1px solid var
 <div class="wrap">
   <header class="top">
     <h1>Aller<span>lingo</span></h1>
-    <span class="tophelp"><button type="button" class="helpbtn" id="b-help">So funktioniert's</button><span class="tag" id="tagline">Testversion · Version 31</span></span>
+    <span class="tophelp"><button type="button" class="helpbtn" id="b-help">So funktioniert's</button><span class="tag" id="tagline">Testversion · Version 32</span></span>
   </header>
 
   <div class="tabs" role="tablist" id="tabs">
@@ -320,6 +321,7 @@ input[type=search]{font:inherit;padding:10px 12px 10px 38px;border:1px solid var
         <button type="button" data-m="n" aria-pressed="false">🚑 Notfall</button>
       </div>
       <h2 id="lang-h">Sprache der Küche</h2>
+      <input id="lang-q" class="langq notranslate" translate="no" type="search" placeholder="🔍 Sprache suchen / Search language" autocomplete="off" aria-label="Sprache suchen / Search language">
       <select id="langs" class="sel notranslate" translate="no" aria-label="Sprache der Küche / Language"></select>
       <p class="hint" id="unchecked-hint" hidden>⚠️ Diese Übersetzung wurde noch nicht von Muttersprachlern geprüft. Nutze sie vorsichtig und zeige im Zweifel zusätzlich die englische Karte.</p>
       <label class="check" id="cmp-row"><input id="in-cmp" type="checkbox"> Deutsch zum Vergleich anzeigen</label>
@@ -632,12 +634,18 @@ function cardText(){
 }
 /* Sprachen, deren Übersetzung noch nicht von Muttersprachlern geprüft wurde */
 const UNCHECKED=new Set(["ka","ku","ky","mk","sq","hy","az","uz","kk","sw","tl","bn","ur","ps","ckb","so","ta","ne","mn"]);
+const nrm=x=>(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function renderLangs(){
-  const top=["de","en"];const rk=c=>{const i=top.indexOf(c);return i<0?99:i;};const sorted=[...LANGS].sort((a,b)=>(rk(a[0])-rk(b[0]))||(DEN[a[0]]||a[1]).localeCompare(DEN[b[0]]||b[1],"de"));
+  const top=["de","en"];const rk=c=>{const i=top.indexOf(c);return i<0?99:i;};let sorted=[...LANGS].sort((a,b)=>(rk(a[0])-rk(b[0]))||(DEN[a[0]]||a[1]).localeCompare(DEN[b[0]]||b[1],"de"));
+  const q=nrm(($("lang-q")||{}).value).trim();
+  if(q){const sc=([c,n])=>{const a=[nrm(n),nrm(DEN[c])];return c===q||a.some(x=>x.startsWith(q))?0:a.some(x=>x.split(/[\s(–-]+/).some(w=>w.startsWith(q)))?1:a.some(x=>x.includes(q))?2:9;};sorted=sorted.filter(l=>sc(l)<9).sort((x,y)=>sc(x)-sc(y));
+    if(!sorted.length){$("langs").innerHTML=`<option disabled selected>Keine Sprache gefunden / No match</option>`;return;}
+    if(!sorted.some(([c])=>c===S.lang)){S.lang=sorted[0][0];save();renderCard();}}
   $("langs").innerHTML=sorted.map(([c,n])=>`<option value="${c}"${S.lang===c?" selected":""}>${n}${DEN[c]&&DEN[c]!==n?" – "+DEN[c]:""}${!VIEW&&UNCHECKED.has(c)?" (ungeprüft)":""}</option>`).join("");
   updUnchecked();
 }
 function updUnchecked(){const h=$("unchecked-hint");if(h)h.hidden=VIEW||!UNCHECKED.has(S.lang);}
+$("lang-q").addEventListener("input",()=>renderLangs());
 $("langs").addEventListener("change",e=>{S.lang=e.target.value;save();updUnchecked();renderCard();});
 
 /* ===== Karten-Link: alle Angaben stecken im Link (#c=...), nichts liegt auf einem Server ===== */
